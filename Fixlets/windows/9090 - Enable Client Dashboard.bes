@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BES xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="BES.xsd">
+	<Task>
+		<Title>Enable Client Dashboard</Title>
+		<Description><![CDATA[<TABLE><TBODY><TR><TD> <DIV class=FixletMessage> <TABLE> <TBODY> <TR> <TD>Use this task to enable a client dashboard which contains a report of local power usage tracking and analysis.&nbsp; <P>It will then copy the Client dashboard files to the necessary location on the endpoint.</P> <P><B>Note:</B> Do not set the "Reapply" behavior when taking this action or you may cause endpoints to constantly reset this setting.</P> <P><STRONG>Note: </STRONG>This will restart the BES Client.&nbsp; If you are deploying to a large number of endpoints, you should use the temporal distribution option to avoid all clients restarting at once.</P> <P id=TrendDashboard><B><FONT color=#ff0000>Important Note: </FONT></B>If your BES Client is earlier than version 8.0,&nbsp;this action will replace any previous client dashboards you may have already created. However, BES Client 8.0 will not have this issue.</P></TD></TR></TBODY></TABLE></DIV> <P><img border="0"  hspace="0"  alt="ClientDashboard"  align="baseline"  src="ClientDashboard.jpg" ></P> <DIV style="WIDTH: 100%; HEIGHT: 37px" class=FixletProperty> <H4>File Size:</H4><BR>77&nbsp;KB<BR><BR></DIV> <SCRIPT type=text/javascript src="checkOtherClientDashboard.js"></SCRIPT></TD></TR></TBODY></TABLE>]]></Description>
+		<Relevance><![CDATA[((if (name of operating system starts with "Win") then (platform id of operating system != 3) else false) OR ((if (name of operating system as lowercase contains "mac") then (release of operating system >= "10.4" as version) else false)) OR (exists main gather service)) AND (if exists property "in proxy agent context" then (not in proxy agent context) else true)]]></Relevance>
+		<Relevance><![CDATA[((if (name of operating system starts with "Win") then (platform id of operating system != 3) else false) OR ((if (name of operating system as lowercase contains "mac") then (release of operating system >= "10.4" as version) else false)) OR (exists main gather service)) AND (if exists property "in proxy agent context" then (not in proxy agent context) else true)]]></Relevance>
+		<Relevance>(if( name of operating system starts with "Win" ) then platform id of operating system != 3 else true) AND (name of operating system starts with "Win" OR name of operating system as lowercase contains "mac")</Relevance>
+		<Relevance><![CDATA[version of client >= "7.2" AND ((if (name of it as lowercase contains "mac") then (release of it >= "10.4" as version) else true) of operating system)]]></Relevance>
+		<Relevance>exists setting "PowerManagement_PowerTrackingEnabled" whose (value of it = "1" or value of it = "2") of client</Relevance>
+		<Relevance><![CDATA[if (name of operating system starts with "Win") then ( (not exists setting "_BESClient_ActionManager_TrayMode" whose (value of it = "AlwaysTray") of client) OR ((not exists lines (1;2;3;4;5) whose (exists matches (regex ("version=%22(.*)%22.*product=%22(.*)%22")) whose ((parenthesized part 2 of it = "BigFixPowerManagement")) of it) of files "_dashboard.html" of folders "__BESData\__UISupport" of parent folders of regapps "BESClient.exe") AND (if version of client >= "8" then (not exists lines (1;2;3;4;5) whose (exists matches (regex ("version=%22(.*)%22.*product=%22(.*)%22")) whose ((parenthesized part 2 of it = "BigFixPowerManagement")) of it) of files "_dashboard.html" of folders "__BESData\__UISupport\Your Power Footprint" of parent folders of regapps "BESClient.exe") else true)) ) else true]]></Relevance>
+		<Relevance><![CDATA[if (name of operating system as lowercase contains "mac") then ( (not exists setting "_BESClient_ActionManager_TrayMode" whose (value of it = "AlwaysTray") of client) OR ((not exists lines (1;2;3;4;5) whose (exists matches (regex ("version=%22(.*)%22.*product=%22(.*)%22")) whose ((parenthesized part 2 of it = "BigFixPowerManagement")) of it) of files "_dashboard.html" of folders (pathname of parent folder of client folder of site "actionsite" & "/__UISupport")) AND (if version of client >= "8" then (not exists lines (1;2;3;4;5) whose (exists matches (regex ("version=%22(.*)%22.*product=%22(.*)%22")) whose ((parenthesized part 2 of it = "BigFixPowerManagement")) of it) of files "_dashboard.html" of folders (pathname of parent folder of client folder of site "actionsite" & "/__UISupport/Your Power Footprint")) else true)) ) else true]]></Relevance>
+		<Relevance><![CDATA[if name of operating system starts with "Win" then ((it >= "6") of version of regapp "iexplore.exe") else true]]></Relevance>
+		<Category>Client Dashboard</Category>
+		<DownloadSize>79612</DownloadSize>
+		<Source>BigFix</Source>
+		<SourceID><![CDATA[<Unspecified>]]></SourceID>
+		<SourceReleaseDate>2012-07-31</SourceReleaseDate>
+		<SourceSeverity>N/A</SourceSeverity>
+		<MIMEField>
+			<Name>x-fixlet-domain_attributes</Name>
+			<Value>Configure_Client_Side_Dashboard</Value>
+		</MIMEField>
+		<MIMEField>
+			<Name>x-fixlet-first-propagation</Name>
+			<Value>Tue, 20 Jul 2010 23:51:34 +0000</Value>
+		</MIMEField>
+		<MIMEField>
+			<Name>x-fixlet-modification-time</Name>
+			<Value>Fri, 11 May 2018 18:49:35 +0000</Value>
+		</MIMEField>
+		<Delay>PT1S</Delay>
+		<Action ID="Action1">
+			<Description>
+				<PreLink>Click </PreLink>
+				<Link>here</Link>
+				<PostLink> to initiate the deployment process.</PostLink>
+			</Description>
+			<ActionScript MIMEType="application/x-Fixlet-Windows-Shell"><![CDATA[prefetch ClientDashboard.tmp sha1:2823d707ac8adc0eb9f86ace629cdf690ad42d09 size:79612 http://software.bigfix.com/download/PowerManagement/ClientSideDashboard/3.0/PowerManagementClientUI_1.4.0.tmp sha256:598c6e309273a1d30d832ef98cd3f20241490eb2cc801efd6ca38541f0c4c6af
+
+extract ClientDashboard.tmp
+delete "{pathname of (file "ClientDashboard.tmp" of download folder)}"
+
+parameter "DownloadDir" = "{pathname of (folder "__Download" of client folder of current site)}"
+
+setting "_BESClient_ActionManager_TrayMode"="AlwaysTray" on "{parameter "action issue date" of action}" for client
+setting "_BESClient_ActionManager_HasMainDialog"="1" on "{parameter "action issue date" of action}" for client
+
+
+//Before version 8, this action will replace any previous client dashboards you may have already created. In V8 and above, you can have multiple client side dashboards.
+if {version of client < "8"}
+// Create directory __UISupport and copy the files downloaded to the directory 
+parameter "BESDataDirWindows" = "{pathname of parent folder of client folder of site "actionsite" & "\__UISupport"}"
+parameter "BESDataDirMac" = "{pathname of parent folder of client folder of site "actionsite" & "/__UISupport"}" 
+setting "_BESClient_ActionManager_InitialUITab"="Dashboard" on "{parameter "action issue date" of action}" for client
+
+else
+parameter "BESDataDirWindows" = "{pathname of parent folder of client folder of site "actionsite" & "\__UISupport\Your Power Footprint"}" 
+parameter "BESDataDirMac" = "{pathname of parent folder of client folder of site "actionsite" & "/__UISupport/Your Power Footprint"}" 
+setting "_BESClient_ActionManager_InitialUITab"="Your Power Footprint" on "{parameter "action issue date" of action}" for client
+
+endif
+
+
+if {name of operating system as lowercase contains "win"}
+
+folder delete "{parameter "BESDataDirWindows"}"
+folder create "{parameter "BESDataDirWindows"}"
+
+// Create directory __UISupport and copy the files downloaded to the directory
+delete __createfile 
+delete ui_install.bat
+createfile until END_UI_INSTALL 
+@ECHO OFF 
+mkdir "{parameter "BESDataDirWindows"}" > NUL 2>NUL
+copy "__Download\*.*"  "{parameter "BESDataDirWindows"}" > NUL 2>NUL
+net stop BESClient
+net start BESClient
+END_UI_INSTALL
+move __createfile ui_install.bat 
+runhidden ui_install.bat  
+
+elseif {name of operating system contains "Mac"}
+
+folder delete "{parameter "BESDataDirMac"}"
+folder create "{parameter "BESDataDirMac"}"
+
+prefetch _clientui.icns sha1:d870730cad268dab848bbabb95a6c125a45f786a size:122307 https://support.bigfix.com/download/bes/misc/_clientui.icns sha256:c411379188a8f33a9dc86c0b2e48df56dbdac08747201ae5f5a0e6adc2633a81
+
+parameter "CPScript" = "{pathname of client & "/Contents/MacOS/BESAgentControlPanel.sh"}"
+
+delete __createfile
+
+if {version of client < "8"}
+createfile until END_UI_INSTALL_MAC
+#!/bin/sh
+cp -f "{parameter "DownloadDir"}"/* "{parameter "BESDataDirMac"}"
+cp -f "{parameter "DownloadDir"}/_clientui.icns" "{pathname of client & "/../BigFixIcons.icns"}"
+cp -f "{parameter "DownloadDir"}/_clientui.icns" "{pathname of client & "/Contents/MacOS/BigFixSupportCenter.app/Contents/Resources/BigFixIcons.icns"}"
+cp -f "{parameter "DownloadDir"}/_clientui.icns" "/Applications/TriggerBESClientUI.app/Contents/Resources/BigFixIcons.icns"
+{parameter "CPScript"} -stop
+killall Dock
+{parameter "CPScript"} -start
+END_UI_INSTALL_MAC
+
+else
+createfile until END_UI_INSTALL_MAC
+#!/bin/sh
+cp -f "{parameter "DownloadDir"}"/* "{parameter "BESDataDirMac"}"
+{parameter "CPScript"} -stop
+killall Dock
+{parameter "CPScript"} -start
+END_UI_INSTALL_MAC
+
+endif
+
+
+wait chmod +x __createfile
+delete ./installClientUI.sh
+copy __createfile ./installClientUI.sh
+run /bin/sh -c "trap '' 15; ./installClientUI.sh"
+
+endif]]></ActionScript>
+		</Action>
+	</Task>
+</BES>
